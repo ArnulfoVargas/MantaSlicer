@@ -4146,8 +4146,12 @@ TEST_CASE("A print reports the Bambu flag of the machine it was given", "[Print]
 TEST_CASE("Support travel index agrees with exhaustive containment", "[support][retraction]")
 {
     RetractWhenCrossingPerimeters cache;
-    SupportLayer normal(1, 1, nullptr, 0.2, 0.4, 0.3);
-    SupportLayer tree(2, 2, nullptr, 0.2, 0.6, 0.5);
+    Model model;
+    Print print;
+    init_print({cube(20)}, print, model);
+    PrintObject &object = *print.get_object(0);
+    SupportLayer &normal = *object.add_support_layer(0, 0, 0.2, 0.2);
+    SupportLayer &tree = *object.add_support_layer(1, 1, 0.2, 0.4);
     tree.support_type = stInnerTree;
     for (SupportLayer *layer : {&normal, &tree}) {
         for (int i = 0; i < 24; ++i) {
