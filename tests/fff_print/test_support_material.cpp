@@ -39,6 +39,7 @@
 // Not self-contained: its inline constructor uses PrintObject, PrintRegion, SlicingParameters and
 // Geometry, so it must follow the headers (pulled in via test_helpers.hpp) that define them.
 #include "libslic3r/Support/SupportParameters.hpp"
+#include "libslic3r/Support/ContactRibs.hpp"
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Print.hpp"
 
@@ -1187,3 +1188,56 @@ TEST_CASE("Bottom-only support interface keeps the dense interface density", "[S
     REQUIRE(sp.bottom_interface_density > sp.support_density);
 }
 
+
+TEST_CASE("Manta v5 clips wavy strands and leaves a central gap", "[SupportMaterial][MantaV5]")
+{
+    const auto rectangle = [](double w, double h) {
+        return ExPolygon(Polygon({Point::new_scale(0., 0.), Point::new_scale(w, 0.),
+                                  Point::new_scale(w, h), Point::new_scale(0., h)}));
+    };
+    const auto region = rectangle(15., 20.);
+    REQUIRE(contact_ribs_v5(rectangle(3., 20.), 0., 0.46).empty());
+    REQUIRE(contact_ribs_v5(region, 0., 1.2).empty());
+    const auto ribs = contact_ribs_v5(region, 0., 0.46);
+    REQUIRE(ribs.size() == 14);
+    for (const auto &rib : ribs) {
+        const auto box = get_extents(rib.points);
+        CHECK((unscale_(box.max.x()) < 6.736 || unscale_(box.min.x()) > 7.694));
+        CHECK(box.size().x() > 0);
+    }
+    auto perforated = region;
+    Polygon hole = rectangle(4., 4.).contour;
+    hole.translate(scale_(5.), scale_(7.));
+    hole.reverse();
+    perforated.holes.push_back(hole);
+    const auto rotated = contact_ribs_v5(perforated, PI / 4., 0.46);
+    REQUIRE_FALSE(rotated.empty());
+    CHECK(diff_pl(rotated, ExPolygons{perforated}).empty());
+}
+
+TEST_CASE("Manta v5 regenerates normal contact paths and restores defaults", "[SupportMaterial][MantaV5]")
+{
+    DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
+    REQUIRE_FALSE(config.opt_bool("manta_support_v5"));
+    config.set_deserialize_strict({
+        {"enable_support", true}, {"support_type", "normal(auto)"}, {"support_style", "grid"},
+        {"support_line_width", 0.44}, {"support_interface_top_layers", 2}, {"support_top_z_distance", 0.2},
+        {"layer_height", 0.2}, {"initial_layer_print_height", 0.2}, {"gcode_comments", true}
+    });
+    Print print;
+    Model model;
+    init_print({support_capital()}, print, model, config);
+    const std::string original = gcode(print);
+    const auto toggle = [&](const char *value) {
+        config.set_deserialize_strict("manta_support_v5", value);
+        print.apply(model, config);
+        REQUIRE_FALSE(print.objects().front()->is_step_done(posSupportMaterial));
+        return gcode(print);
+    };
+    const auto enabled = toggle("1");
+    const double baseline = support_interface_extrusion_length(original);
+    REQUIRE(baseline > 0.);
+    CHECK(support_interface_layer_count(enabled) == support_interface_layer_count(original));
+    CHECK(std::abs(support_interface_extrusion_length(enabled) - baseline) > 1.);
+    CHECK_THAT(support_interface_extrusion_length(toggle("0")), Catch::Matchers::WithinAbs(baseline, 0.1));
+}
