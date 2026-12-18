@@ -40,6 +40,7 @@
 #include "libslic3r.h"
 
 #include <algorithm>
+#include <boost/format.hpp>
 #include <cmath>
 #include <chrono>
 #include <Shiny/ShinyMacros.h>
@@ -901,6 +902,12 @@ void PrintObject::contour_z()
         return;
     }
 
+    // The first layer stays planar to avoid contact with the build plate.
+    if (m_layers.size() <= 1) {
+        this->set_done(posContouring);
+        return;
+    }
+
     m_print->set_status(40, L("Z contouring"));
     BOOST_LOG_TRIVIAL(debug) << "Contouring in parallel - start";
 
@@ -920,9 +927,10 @@ void PrintObject::contour_z()
     imesh.ground_level_offset(-z);
 
     std::mutex mtx;
+    const size_t total = m_layers.size() - 1;
     size_t completed = 0;
+    size_t last_percent = 0;
     tbb::parallel_for(
-        // Contouring starting with layer second layer to avoid build plate collision
         tbb::blocked_range<size_t>(1, m_layers.size()),
         [&, this](const tbb::blocked_range<size_t>& range) {
             for (size_t layer_idx = range.begin(); layer_idx < range.end(); layer_idx++) {
@@ -930,9 +938,12 @@ void PrintObject::contour_z()
                 m_layers[layer_idx]->make_contour_z(imesh);
 
                 std::scoped_lock lock(mtx);
-                completed++;
+                const size_t percent = ++completed * 100 / total;
+                if (percent == last_percent)
+                    continue;
+                last_percent = percent;
                 // TRN Slicing status: layers done, total layers, percentage done.
-                std::string msg = (boost::format(L("Z contoured layer %d/%d (%d%%)")) % (completed) % m_layers.size() % int(double(completed) / m_layers.size() * 100)).str();
+                std::string msg = (boost::format(L("Z contoured layer %d/%d (%d%%)")) % completed % total % percent).str();
                 m_print->set_status(40, msg);
             }
         }

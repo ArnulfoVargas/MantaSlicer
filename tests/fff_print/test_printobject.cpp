@@ -20,6 +20,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdio>
 #include <iterator>
 #include "libslic3r/TriangleMesh.hpp"
 #include "libslic3r/TriangleSelector.hpp"
@@ -840,6 +841,35 @@ TEST_CASE("Body centering survives islands merging and splitting between layers"
             CHECK(actual.max == expected.max);
         }
     }
+}
+
+TEST_CASE("Z contouring reports increasing percentages for only the layers above the first", "[PrintObject][Regression]")
+{
+    const int layers = GENERATE(1, 2, 151);
+    constexpr double height = 0.2;
+    std::vector<std::tuple<int, int, int>> updates;
+    Print print;
+    Model model;
+    init_print({make_cube(5., 5., layers * height)}, print, model,
+               {{"zaa_enabled", "1"}, {"layer_height", height}, {"initial_layer_print_height", height}});
+    print.set_status_callback([&updates](const PrintBase::SlicingStatus &status) {
+        int done, total, percent;
+        if (std::sscanf(status.text.c_str(), "Z contoured layer %d/%d (%d%%)", &done, &total, &percent) == 3)
+            updates.emplace_back(done, total, percent);
+    });
+    print.process();
+    REQUIRE(print.objects().size() == 1);
+    REQUIRE(print.objects().front()->is_step_done(posContouring));
+    REQUIRE(print.objects().front()->layer_count() == static_cast<size_t>(layers));
+    int previous = 0;
+    for (const auto &[done, total, percent] : updates) {
+        REQUIRE(total == layers - 1);
+        REQUIRE(total > 0);
+        CHECK(percent == done * 100 / total);
+        CHECK(percent > previous);
+        previous = percent;
+    }
+    CHECK(previous == (layers == 1 ? 0 : 100));
 }
 
 TEST_CASE("Z contouring slices an object that has several instances", "[PrintObject]")

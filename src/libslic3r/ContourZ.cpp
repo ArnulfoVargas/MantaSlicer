@@ -81,6 +81,13 @@ static bool contour_extrusion_path(LayerRegion *region, const sla::IndexedMesh &
             coordf_t x = p.x();
 			coordf_t y = p.y();
 
+            // Adjacent segments share a vertex, but interpolation can round their XY differently.
+            // Reuse only an exact match and keep the original vertex for the simplifier below.
+            if (i == 0 && !contoured_points.empty() && contoured_points.back().x() == x && contoured_points.back().y() == y) {
+                contoured_points.push_back(contoured_points.back());
+                continue;
+            }
+
 			sla::IndexedMesh::hit_result hit_up = mesh.query_ray_hit({x, y, mesh_slice_z}, {0.0, 0.0, 1.0});
 
 			double d = hit_up.distance() - (layer->print_z - layer->slice_z);
@@ -93,12 +100,12 @@ static bool contour_extrusion_path(LayerRegion *region, const sla::IndexedMesh &
 				min_down = -(height + 0.1);
 			}
 
-            if (is_perimeter(path.role()) && hit_up.is_hit()) {
+            if (is_perimeter(path.role()) && minimize_perimeter_height_angle > 0 && d > min_down && hit_up.is_hit()) {
 				const Vec3d &normal = hit_up.normal();
                 double slope_rad     = slope_from_normal(normal);
                 double slope_degrees = slope_rad * 180.0 / M_PI;
 
-                if (d > min_down && minimize_perimeter_height_angle > 0 && minimize_perimeter_height_angle < slope_degrees) {
+                if (minimize_perimeter_height_angle < slope_degrees) {
                     double adjustment = follow_slope_down(slope_rad, half_width);
                     if (adjustment > 0) {
                         throw RuntimeError("ContourZ: got positive adjustment");
