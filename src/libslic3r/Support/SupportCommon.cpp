@@ -1,4 +1,5 @@
 #include "../ClipperUtils.hpp"
+#include "ContactRibs.hpp"
 #include "../ExclusionVolumeGeometry.hpp"
 #include "../ClipperZUtils.hpp"
 #include "../ExtrusionEntityCollection.hpp"
@@ -1782,6 +1783,13 @@ void generate_support_toolpaths(
             const bool organic_tree = support_params.support_style == SupportMaterialStyle::smsTreeOrganic;
             const bool top_interfaces = support_params.num_top_interface_layers > 0;
             const bool bottom_interfaces = support_params.num_bottom_interface_layers > 0;
+            // Mixed regions must retain their original fill after merging.
+            const bool manta_contact = config.manta_support_v5.value && config.enable_support.value &&
+                !is_tree(config.support_type.value) && !raft_layer && top_interfaces &&
+                !support_params.ironing && !support_params.zero_gap_interface_top &&
+                !config.support_interface_loop_pattern.value &&
+                std::abs(slicing_params.belt_floor_shear_factor) <= EPSILON &&
+                interface_layer.empty() && bottom_contact_layer.empty();
             if (!top_interfaces) {
                 // If no top interface layers were requested, we treat the contact layer exactly as a generic base layer.
                 // Don't merge the raft contact layer though.
@@ -1900,14 +1908,22 @@ void generate_support_toolpaths(
                     filler->spacing = raft_contact ? support_params.raft_interface_flow.spacing() :
                         interface_as_base ? support_params.support_material_flow.spacing() : support_params.support_material_interface_flow.spacing();
                     filler->link_max_length = coord_t(scale_(filler->spacing * link_max_length_factor / density));
-                    fill_expolygons_generate_paths(
-                        // Destination
-                        layer_ex.extrusions,
-                        // Regions to fill
-                        union_safety_offset_ex(layer_ex.polygons_to_extrude()),
-                        // Filler and its parameters
-                        filler, float(density),
-                        // Extrusion parameters
+                    auto regions = union_safety_offset_ex(layer_ex.polygons_to_extrude());
+                    if (manta_contact && interface_layer_type == InterfaceLayerType::TopContact &&
+                        !layer_ex.layer->bridging) {
+                        // Only replace eligible islands. Keep native flow and extrusion role.
+                        auto it = std::remove_if(regions.begin(), regions.end(), [&](const ExPolygon &region) {
+                            auto ribs = contact_ribs_v5(region, filler->angle, interface_flow.width());
+                            if (ribs.empty())
+                                return false;
+                            extrusion_entities_append_paths(layer_ex.extrusions, std::move(ribs),
+                                ExtrusionRole::erSupportMaterialInterface, interface_flow.mm3_per_mm(),
+                                interface_flow.width(), interface_flow.height());
+                            return true;
+                        });
+                        regions.erase(it, regions.end());
+                    }
+                    fill_expolygons_generate_paths(layer_ex.extrusions, std::move(regions), filler, float(density),
                         interface_as_base ? ExtrusionRole::erSupportMaterial : ExtrusionRole::erSupportMaterialInterface, interface_flow);
                 }
             };

@@ -8092,6 +8092,13 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionEnum<SmartSupportMode>(SmartSupportMode::Off));
 
+    def = this->add("manta_support_v5", coBool);
+    def->label = L("Manta Support V5 (experimental)");
+    def->category = L("Support");
+    def->tooltip = L("Use segmented, wavy paths in the top interface of normal supports. Check the toolpaths in Preview before printing.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(false));
+
     def = this->add("support_interface_pattern", coEnum);
     def->label = L("Interface pattern");
     def->category = L("Support");

@@ -1133,6 +1133,8 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     bool support_is_tree = config->opt_bool("enable_support") && is_tree(support_type);
     toggle_field("smart_support_optimizer", config->opt_bool("enable_support") && !support_is_tree && !is_belt_printer, -1,
                  _L("Enable normal supports on a printer without a tilted belt to use the smart support optimizer."));
+    toggle_field("manta_support_v5", config->opt_bool("enable_support") && !support_is_tree && !is_belt_printer, -1,
+                 _L("Enable normal supports on a printer without a tilted belt to use Manta Support V5."));
     bool support_is_organic = support_is_tree && (support_style == smsTreeOrganic || support_style == smsDefault);
     bool support_is_normal_tree = support_is_tree && !support_is_organic;
 
