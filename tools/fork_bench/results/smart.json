@@ -1,0 +1,334 @@
+{
+  "binary_sha256": "661fefd73435d1cc4531304d301d01953fa2d3502ad9e0b6f4659d28b428f41c",
+  "model_sha256": "7a68a002412076f2f4bb9e165c954b288fcbf4b9ee3262a8ce1e72c9f3bebe41",
+  "cases": {
+    "grid": {
+      "default": {
+        "support_mm3": 3339.145,
+        "support_g": 4.1572,
+        "total_g": 9.4336,
+        "print_seconds": 4192.518,
+        "commands_sha256": "7587177e198491a534d76d670f16f45ac7ca5cf90ca8cf1baf416ae6846294ab",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "off": {
+        "support_mm3": 3339.145,
+        "support_g": 4.1572,
+        "total_g": 9.4336,
+        "print_seconds": 4192.518,
+        "commands_sha256": "7587177e198491a534d76d670f16f45ac7ca5cf90ca8cf1baf416ae6846294ab",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "windows": {
+        "support_mm3": 3437.027,
+        "support_g": 4.2791,
+        "total_g": 9.5555,
+        "print_seconds": 4262.914,
+        "commands_sha256": "b465f701813f8ace95ca5c041a05f6e1151871d4e7c2946ceb512c7af011426a",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 2.931,
+        "changed": true
+      },
+      "arches": {
+        "support_mm3": 3555.688,
+        "support_g": 4.4268,
+        "total_g": 9.7032,
+        "print_seconds": 4327.942,
+        "commands_sha256": "a597bbcaaa4964cfe80387dbe76784b79e0279df769673bb155a992b500e7bcf",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 6.485,
+        "changed": true
+      },
+      "folds": {
+        "support_mm3": 3456.767,
+        "support_g": 4.3037,
+        "total_g": 9.58,
+        "print_seconds": 4269.216,
+        "commands_sha256": "6a22fa188eb50d2b85ea1b718a07d35b46a89f647e4a511bfd4a79eb8982b715",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 3.523,
+        "changed": true
+      },
+      "tabs": {
+        "support_mm3": 3340.938,
+        "support_g": 4.1595,
+        "total_g": 9.4358,
+        "print_seconds": 4193.649,
+        "commands_sha256": "ac54a6900aefdd14f3e07b9b3024f4975314bf8d070e6598ed163f94a62dd159",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.054,
+        "changed": true
+      },
+      "eco": {
+        "support_mm3": 3339.145,
+        "support_g": 4.1572,
+        "total_g": 9.4336,
+        "print_seconds": 4192.518,
+        "commands_sha256": "7587177e198491a534d76d670f16f45ac7ca5cf90ca8cf1baf416ae6846294ab",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "easy_remove": {
+        "support_mm3": 3340.938,
+        "support_g": 4.1595,
+        "total_g": 9.4358,
+        "print_seconds": 4193.649,
+        "commands_sha256": "ac54a6900aefdd14f3e07b9b3024f4975314bf8d070e6598ed163f94a62dd159",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.054,
+        "changed": true
+      }
+    },
+    "snug": {
+      "default": {
+        "support_mm3": 3067.317,
+        "support_g": 3.8188,
+        "total_g": 9.0945,
+        "print_seconds": 4047.298,
+        "commands_sha256": "d03e9a3825b41df21d6ed476af368aae0c6ffd453c8f6e75c5612ccda85bc739",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "off": {
+        "support_mm3": 3067.317,
+        "support_g": 3.8188,
+        "total_g": 9.0945,
+        "print_seconds": 4047.298,
+        "commands_sha256": "d03e9a3825b41df21d6ed476af368aae0c6ffd453c8f6e75c5612ccda85bc739",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "windows": {
+        "support_mm3": 3165.183,
+        "support_g": 3.9407,
+        "total_g": 9.2163,
+        "print_seconds": 4117.694,
+        "commands_sha256": "4f843ac7c732df1ffe8a14345d7c4848919e1923ba94b0967c318cb69711efeb",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 3.191,
+        "changed": true
+      },
+      "arches": {
+        "support_mm3": 3075.225,
+        "support_g": 3.8287,
+        "total_g": 9.1043,
+        "print_seconds": 4112.749,
+        "commands_sha256": "f79783dc3acd02861a1078919e7bea23eb87e7c06baca259f3a7634e337eab5f",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.258,
+        "changed": true
+      },
+      "folds": {
+        "support_mm3": 3184.938,
+        "support_g": 3.9652,
+        "total_g": 9.2409,
+        "print_seconds": 4123.996,
+        "commands_sha256": "b1d1e7c15db28b8716a71a99fd4d74dc892c87ab7d4f3c02385fdf4ff4f1cc76",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 3.835,
+        "changed": true
+      },
+      "tabs": {
+        "support_mm3": 3069.109,
+        "support_g": 3.821,
+        "total_g": 9.0967,
+        "print_seconds": 4048.429,
+        "commands_sha256": "9a14d81ba7772343d88e2cd4a49770587c6413c0453ef236b10b7e48973322d8",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.058,
+        "changed": true
+      },
+      "eco": {
+        "support_mm3": 3067.317,
+        "support_g": 3.8188,
+        "total_g": 9.0945,
+        "print_seconds": 4047.298,
+        "commands_sha256": "d03e9a3825b41df21d6ed476af368aae0c6ffd453c8f6e75c5612ccda85bc739",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "easy_remove": {
+        "support_mm3": 3069.109,
+        "support_g": 3.821,
+        "total_g": 9.0967,
+        "print_seconds": 4048.429,
+        "commands_sha256": "9a14d81ba7772343d88e2cd4a49770587c6413c0453ef236b10b7e48973322d8",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.058,
+        "changed": true
+      }
+    },
+    "dense": {
+      "default": {
+        "support_mm3": 7519.427,
+        "support_g": 9.3617,
+        "total_g": 14.6378,
+        "print_seconds": 6337.577,
+        "commands_sha256": "38466f785c4194685c321b9c77a99026033c2ef187d3c9f639ff3b2fcdb7dd06",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "off": {
+        "support_mm3": 7519.427,
+        "support_g": 9.3617,
+        "total_g": 14.6378,
+        "print_seconds": 6337.577,
+        "commands_sha256": "38466f785c4194685c321b9c77a99026033c2ef187d3c9f639ff3b2fcdb7dd06",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "windows": {
+        "support_mm3": 6410.417,
+        "support_g": 7.981,
+        "total_g": 13.2571,
+        "print_seconds": 6021.463,
+        "commands_sha256": "60d9bbc53afda1568501baf30a32fbbbdc44f9000798f25fc022f83ace1caf70",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": -14.749,
+        "changed": true
+      },
+      "arches": {
+        "support_mm3": 6572.507,
+        "support_g": 8.1828,
+        "total_g": 13.4589,
+        "print_seconds": 5969.977,
+        "commands_sha256": "e85327d1e7c7c8d1b19c7a1d591529097abc6dda79f4234478d9291d09398e13",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": -12.593,
+        "changed": true
+      },
+      "folds": {
+        "support_mm3": 6479.456,
+        "support_g": 8.0669,
+        "total_g": 13.3431,
+        "print_seconds": 6059.215,
+        "commands_sha256": "bdec21f5f60fa7440272ce5b37d7aede1989b1e70157efe4c90ba62c73d0c2df",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": -13.83,
+        "changed": true
+      },
+      "tabs": {
+        "support_mm3": 7507.11,
+        "support_g": 9.3464,
+        "total_g": 14.6225,
+        "print_seconds": 6336.01,
+        "commands_sha256": "3da078a047b70cc66ea0f0ddef230d214bc51f7c8b2455b1f7e83fdb0db9110e",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": -0.164,
+        "changed": true
+      },
+      "eco": {
+        "support_mm3": 6410.417,
+        "support_g": 7.981,
+        "total_g": 13.2571,
+        "print_seconds": 6021.463,
+        "commands_sha256": "60d9bbc53afda1568501baf30a32fbbbdc44f9000798f25fc022f83ace1caf70",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": -14.749,
+        "changed": true
+      },
+      "easy_remove": {
+        "support_mm3": 7507.11,
+        "support_g": 9.3464,
+        "total_g": 14.6225,
+        "print_seconds": 6336.01,
+        "commands_sha256": "3da078a047b70cc66ea0f0ddef230d214bc51f7c8b2455b1f7e83fdb0db9110e",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": -0.164,
+        "changed": true
+      }
+    },
+    "organic": {
+      "default": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "off": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "windows": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "arches": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "folds": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "tabs": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "eco": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      },
+      "easy_remove": {
+        "support_mm3": 1744.222,
+        "support_g": 2.1716,
+        "total_g": 7.4428,
+        "print_seconds": 3969.488,
+        "commands_sha256": "1c1ee7b13868bc9af6501f95d22cb730286b8aa97a78ea83bc002570826f0215",
+        "generator": "OrcaSlicer 2.6.0-dev",
+        "vs_default_pct": 0.0,
+        "changed": false
+      }
+    }
+  }
+}

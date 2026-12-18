@@ -29,3 +29,16 @@ The script slices the T coupon once per style and verifies the support switch, l
 ## Z contouring regression
 
 Append `--zaa` to the benchmark command to include a third case. The T roof rises from 32 to 36 mm across 40 mm. Only this temporary process profile enables existing Z contouring. The harness checks the saved setting and looks for G1 moves containing X, Z and E together. This smoke check does not verify the deposited volume. Compare repeated command hashes between release binaries as for the planar cases.
+
+## Phase 1 and Smart Support
+
+[Results and selector guide in Spanish](RESULTADOS.md). Use separate output directories. Run timing tests with other builds and tests stopped.
+
+```sh
+python3 -m unittest discover -s tools/fork_bench
+python3 tools/fork_bench/bench.py /path/to/upstream /path/to/fork --runs 20 --zaa --islands --out ../phase1
+python3 tools/fork_bench/smart_compare.py /path/to/fork --out ../smart
+python3 tools/fork_bench/eco_timing.py /path/to/fork --runs 10 --out ../eco
+```
+
+The islands case uses a single STL with a 3 × 4 array of T coupons, normal Grid supports and 24 overhangs. The summary includes median absolute deviation and nearest-rank p95. Smart comparison checks all modes, omitted vs explicit off, tree exclusion, automatic choices and estimated support volume. Dense Grid uses 0.5 mm spacing. Eco timing alternates explicit off and Eco in a single binary and verifies the emitted spacing and mode. These experiments use isolated generic profiles for offline measurements.

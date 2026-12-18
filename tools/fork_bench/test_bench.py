@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from bench import commands, coupon
+from smart_compare import MODES, validate
 from support_compare import read_estimates, verify_settings
 
 
@@ -49,6 +50,30 @@ class BenchTests(unittest.TestCase):
             vertices = [line.split() for line in path.read_text().splitlines() if line.startswith("vertex ")]
         heights = {(float(x), float(z)) for _, x, y, z in vertices if float(z) > 28}
         self.assertEqual(heights, {(0, 32), (40, 36)})
+
+    def test_island_array(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "islands.stl"
+            coupon(path, array=True)
+            vertices = [line.split() for line in path.read_text().splitlines() if line.startswith("vertex ")]
+        self.assertEqual(len(vertices), 12 * 28 * 3)
+        self.assertEqual(len({(x, y) for _, x, y, z in vertices if z == "0"}), 12 * 4)
+
+    def test_smart_guards(self):
+        rows = {k: dict(commands_sha256="original", support_mm3=100) for k in ("default", *MODES)}
+        validate(rows, tree=True)
+        rows["windows"].update(commands_sha256="cut", support_mm3=90)
+        rows["eco"] = rows["windows"].copy()
+        validate(rows, tree=False)
+        with self.assertRaises(ValueError):
+            validate(rows, tree=True)
+        rows["eco"]["support_mm3"] = 104
+        with self.assertRaises(ValueError):
+            validate(rows, tree=False)
+        rows["eco"] = rows["off"].copy()
+        rows["off"]["commands_sha256"] = "bad"
+        with self.assertRaises(ValueError):
+            validate(rows, tree=False)
 
     def test_closed_coupon(self):
         with TemporaryDirectory() as tmp:

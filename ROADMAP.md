@@ -20,14 +20,14 @@ El fork conserva la interfaz, los perfiles, los proyectos 3MF y el motor C++ de 
 
 ## Fase 1 · Rendimiento y soportes
 
-**En el código, pendientes de validación de rendimiento.**
+**Validación en macOS arm64.** En [80 pares de laminados](tools/fork_bench/RESULTADOS.md) se conservaron los comandos con las opciones nuevas apagadas. Los tiempos no muestran una mejora general.
 
 - [ContourZ](src/libslic3r/ContourZ.cpp) reutiliza un extremo solo ante igualdad XY exacta en la misma trayectoria. Conserva el paso de 0,1 mm y evita trigonometría innecesaria.
 - [PrintObject](src/libslic3r/PrintObject.cpp) evita indexar una sola capa y limita el progreso de contorneado a un aviso por porcentaje. El contador sigue protegido por un mutex.
 - [Retracciones](src/libslic3r/GCode/RetractWhenCrossingPerimeters.cpp) descarta candidatos con un árbol de cajas por capa de soporte y conserva la prueba geométrica exacta. Por debajo de 16 regiones se recorre la lista. Medir si compensa construir el índice con pocas consultas. Revalidar su vida útil si cambia la mutabilidad de la capa.
-- [Experimento de soportes](tools/fork_bench/SOPORTES.md) compara alternativas geométricas fuera del laminador. Los estilos nuevos todavía no se pueden seleccionar en la aplicación.
+- [Experimento de soportes](tools/fork_bench/SOPORTES.md) incluye cuatro patrones internos y los modos automáticos Eco y Retirada fácil en soporte normal. El selector es experimental y está apagado por defecto. [Guía y resultados](tools/fork_bench/RESULTADOS.md).
 
-**Siguiente entrega.** Priorizar el experimento de ventanas y arcos antes de ampliar el no planar. Probar pestañas y acceso de extracción por separado. Añadir un selector experimental y previsualizar rutas de retirada únicamente cuando pase la validación de geometría. Comparar con Grid, Snug y Organic. Después evaluar muestreo adaptativo con límites de error y cruces de aristas, caché inmutable de malla por transformación, presupuesto de memoria y recálculo local de regiones. Evitar compartir cachés mutables entre tareas TBB.
+**Siguiente entrega.** Medir fuerza de retirada y marcas en probetas impresas. Probar pestañas y acceso de extracción por separado. Previsualizar rutas de retirada únicamente cuando pase la validación de geometría. Comparar con Grid, Snug y Organic. Después evaluar muestreo adaptativo con límites de error y cruces de aristas, caché inmutable de malla por transformación, presupuesto de memoria y recálculo local de regiones. Evitar compartir cachés mutables entre tareas TBB.
 
 **Criterio de cierre.** Catch2, cancelación, copias, huecos y cambios de capa correctos. Mantener los comandos en las optimizaciones transparentes y demostrar beneficio sobre cargas representativas. Retirar o reajustar optimizaciones que empeoren el caso común. Documentar material y calidad por separado para los nuevos estilos.
 

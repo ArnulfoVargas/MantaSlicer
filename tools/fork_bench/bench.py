@@ -15,7 +15,7 @@ PROFILE = HERE / "process.json"
 BOX = HERE.parents[1] / "tests/data/test_stl/ASCII/20mmbox-LF.stl"
 
 
-def coupon(path, sloped=False):
+def coupon(path, sloped=False, array=False):
     """A 40 x 20 x 32 mm T with two 15 mm cantilevers."""
     outline = [(15, 0), (25, 0), (25, 28), (40, 28),
                (40, 32), (0, 32), (0, 28), (15, 28)]
@@ -29,6 +29,10 @@ def coupon(path, sloped=False):
         facets.extend([(front[a], front[b], front[c]), (back[c], back[b], back[a])])
     for i in range(len(front)):
         facets.extend([(front[i], front[i-1], back[i-1]), (front[i], back[i-1], back[i])])
+    if array:
+        # Twelve separate T sections leave 24 overhangs in the same layer.
+        facets = [[(x + 50 * i, y + 30 * j, z) for x, y, z in triangle]
+                  for i in range(3) for j in range(4) for triangle in facets]
     with path.open("w", encoding="ascii", newline="\n") as out:
         out.write("solid coupon\n")
         for triangle in facets:
@@ -83,7 +87,7 @@ def measure(binary, model, directory, profile=PROFILE, export_statistics=False):
     if proc.returncode or len(list(directory.glob("*.gcode"))) != 1:
         raise RuntimeError(f"Expected one plate, exit code {proc.returncode}. See {log}")
     result = commands(directory / "plate_1.gcode")
-    if model.name == "coupon.stl" and not result["support_sections"]:
+    if model.name in ("coupon.stl", "islands.stl") and not result["support_sections"]:
         raise ValueError(f"Missing supports in {directory}")
     return dict(seconds=seconds, peak_rss_mib=rss, **result)
 
@@ -92,6 +96,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path, nargs="?")
+    parser.add_argument("--islands", action="store_true", help="Also test normal supports under twelve T roofs")
     parser.add_argument("--zaa", action="store_true", help="Also test a sloped T with Z contouring enabled")
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
@@ -116,6 +121,14 @@ def main():
         settings.update(zaa_enabled="1", name="Fork contour")
         profile.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         cases.append(("contour", slope, profile))
+    if args.islands:
+        array = root / "islands.stl"
+        coupon(array, array=True)
+        profile = root / "islands.json"
+        settings = json.loads(PROFILE.read_text(encoding="utf-8"))
+        settings.update(support_type="normal(auto)", support_style="grid", name="Fork islands")
+        profile.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+        cases.append(("islands", array, profile))
     for name, model, profile in cases:
         samples = {label: [] for label in binaries}
         for i in range(args.runs + 1):
@@ -136,7 +149,10 @@ def main():
         summary = {}
         for label, group in samples.items():
             peaks = [r["peak_rss_mib"] for r in group if r["peak_rss_mib"] is not None]
-            summary[label] = dict(median_seconds=median(r["seconds"] for r in group),
+            times = sorted(r["seconds"] for r in group)
+            mid = median(times)
+            summary[label] = dict(median_seconds=mid, mad_seconds=median(abs(t - mid) for t in times),
+                                  p95_seconds=times[(95 * len(times) - 1) // 100],
                                   peak_rss_mib=max(peaks, default=None))
         print(name, "MATCH" if stable else "DIFFERENT", summary)
         report["cases"][name] = dict(model_sha256=digest(model), profile_sha256=digest(profile), match=stable,
