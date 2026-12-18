@@ -15,10 +15,12 @@ PROFILE = HERE / "process.json"
 BOX = HERE.parents[1] / "tests/data/test_stl/ASCII/20mmbox-LF.stl"
 
 
-def coupon(path):
+def coupon(path, sloped=False):
     """A 40 x 20 x 32 mm T with two 15 mm cantilevers."""
     outline = [(15, 0), (25, 0), (25, 28), (40, 28),
                (40, 32), (0, 32), (0, 28), (15, 28)]
+    if sloped:
+        outline = [(x, z + x / 10 if z == 32 else z) for x, z in outline]
     front = [(x, 0, z) for x, z in outline]
     back = [(x, 20, z) for x, z in outline]
     facets = []
@@ -90,6 +92,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path, nargs="?")
+    parser.add_argument("--zaa", action="store_true", help="Also test a sloped T with Z contouring enabled")
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -104,12 +107,29 @@ def main():
     coupon(tee)
     report = dict(platform=platform.platform(), profile_sha256=digest(PROFILE),
                   binaries={label: digest(path) for label, path in binaries.items()}, cases={})
-    for name, model in [("box", BOX), ("coupon", tee)]:
+    cases = [("box", BOX, PROFILE), ("coupon", tee, PROFILE)]
+    if args.zaa:
+        slope = root / "slope.stl"
+        coupon(slope, sloped=True)
+        profile = root / "contour.json"
+        settings = json.loads(PROFILE.read_text(encoding="utf-8"))
+        settings.update(zaa_enabled="1", name="Fork contour")
+        profile.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+        cases.append(("contour", slope, profile))
+    for name, model, profile in cases:
         samples = {label: [] for label in binaries}
         for i in range(args.runs + 1):
             order = list(binaries) if i % 2 else list(reversed(binaries))
             for label in order:
-                result = measure(binaries[label], model, root / name / label / str(i))
+                directory = root / name / label / str(i)
+                result = measure(binaries[label], model, directory, profile)
+                if name == "contour":
+                    lines = (directory / "plate_1.gcode").read_bytes().splitlines()
+                    if b"; zaa_enabled = 1" not in lines or not any(
+                            line.startswith(b"G1 ") and all(axis in line for axis in (b" Z", b" E", b" X"))
+                            for line in lines):
+                        raise ValueError("Expected enabled Z contouring and simultaneous XZE extrusion")
+
                 if i:
                     samples[label].append(result)
         stable = len({r["commands_sha256"] for group in samples.values() for r in group}) == 1
@@ -119,7 +139,7 @@ def main():
             summary[label] = dict(median_seconds=median(r["seconds"] for r in group),
                                   peak_rss_mib=max(peaks, default=None))
         print(name, "MATCH" if stable else "DIFFERENT", summary)
-        report["cases"][name] = dict(model_sha256=digest(model), match=stable,
+        report["cases"][name] = dict(model_sha256=digest(model), profile_sha256=digest(profile), match=stable,
                                      summary=summary, samples=samples)
     (root / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return int(any(not case["match"] for case in report["cases"].values()))

@@ -25,3 +25,7 @@ python3 tools/fork_bench/support_compare.py /Applications/OrcaSlicer.app/Content
 The script slices the T coupon once per style and verifies the support switch, layer height, type and style in the emitted G-code. Each style directory retains its process file, CLI log, G-code and statistics. The script stops if the CLI rejects a style, silently substitutes another setting or omits support sections. It records the command hash so identical toolpaths are visible even when styles differ. Tree Default resolves to Organic in this version.
 
 `support_report.json` sums the `support` entries across filaments in the statistics summary. Support volume includes the interface. Percentage differences use support volume relative to Normal Grid. Total mass and print time refer to the whole plate. The generic profile leaves filament density unspecified, so compare volumes first. The 2.5.3 estimates imply 1.245 g/cm³. These estimates for a single coupon do not measure support removal, surface quality, reliability or actual consumption.
+
+## Z contouring regression
+
+Append `--zaa` to the benchmark command to include a third case. The T roof rises from 32 to 36 mm across 40 mm. Only this temporary process profile enables existing Z contouring. The harness checks the saved setting and looks for G1 moves containing X, Z and E together. This smoke check does not verify the deposited volume. Compare repeated command hashes between release binaries as for the planar cases.

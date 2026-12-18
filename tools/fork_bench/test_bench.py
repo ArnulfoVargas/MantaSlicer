@@ -42,6 +42,14 @@ class BenchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_estimates(stats)
 
+    def test_contour_coupon(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "slope.stl"
+            coupon(path, sloped=True)
+            vertices = [line.split() for line in path.read_text().splitlines() if line.startswith("vertex ")]
+        heights = {(float(x), float(z)) for _, x, y, z in vertices if float(z) > 28}
+        self.assertEqual(heights, {(0, 32), (40, 36)})
+
     def test_closed_coupon(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "coupon.stl"
