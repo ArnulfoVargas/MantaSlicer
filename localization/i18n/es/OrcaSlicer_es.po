@@ -5415,6 +5415,10 @@ msgid "Select an automatic support type and set the threshold angle to zero to e
 msgstr "Seleccione un tipo de soporte automático y establezca «Pendiente máxima» en cero para editar «Umbral de solapamiento»."
 
 # AI Translated
+msgid "Enable normal supports on a printer without a tilted belt to use the smart support optimizer."
+msgstr "Active los soportes normales en una impresora sin cinta inclinada para usar el optimizador inteligente de soportes."
+
+# AI Translated
 msgid "Threshold overlap is unavailable for tree supports."
 msgstr "El umbral de solapamiento no está disponible para los soportes de árbol."
 
@@ -20485,6 +20489,38 @@ msgstr "Cuadrícula Rectilínea"
 
 msgid "Hollow"
 msgstr "Hueco"
+
+# AI Translated
+msgid "Smart Support Optimizer (experimental)"
+msgstr "Optimizador inteligente de soportes (experimental)"
+
+# AI Translated
+msgid "Cut openings inside normal support bases while keeping the contact and interface layers intact. Eco compares the estimated extrusion volume of windows, arches and the original support, keeping the original if neither saves material. Easy removal tries breakaway tabs first, then folds. The original supports are kept if the openings do not fit. Tree supports and belt printers are excluded. Check the toolpaths in Preview before printing."
+msgstr "Crea aberturas en el interior de las bases de los soportes normales y mantiene intactas las capas de contacto y de interfaz. El modo Eco compara el volumen de extrusión estimado del soporte original con el de las variantes con ventanas y con arcos. Si ninguna ahorra material, conserva el soporte original. El modo Retirada fácil prueba primero las pestañas desprendibles y luego los pliegues. Si las aberturas no caben, se conservan los soportes originales. No se aplica a los soportes de árbol ni a las impresoras de cinta. Revise las trayectorias en Previsualización antes de imprimir."
+
+# AI Translated
+msgid "Eco (automatic)"
+msgstr "Eco (automático)"
+
+# AI Translated
+msgid "Easy removal (automatic)"
+msgstr "Retirada fácil (automática)"
+
+# AI Translated
+msgid "Windows"
+msgstr "Ventanas"
+
+# AI Translated
+msgid "Arches"
+msgstr "Arcos"
+
+# AI Translated
+msgid "Folds"
+msgstr "Pliegues"
+
+# AI Translated
+msgid "Breakaway tabs"
+msgstr "Pestañas desprendibles"
 
 msgid "Interface pattern"
 msgstr "Patrón de interfaz"

@@ -12,6 +12,7 @@
 #include "libslic3r/Support/SupportLayer.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "SupportCommon.hpp"
+#include "SmartSupportGeometry.hpp"
 #include "BeltFloorContext.hpp"
 #include "Geometry.hpp"
 #include "Point.hpp"
@@ -413,6 +414,51 @@ static void trim_support_layers_by_belt_floor(
     const SlicingParameters &slicing_params, const PrintConfig &print_config,
     const PrintObject &object, SupportGeneratorLayersPtr &support_layers);
 
+// Toolpath generation consumes polygons and may merge layers. Isolate each Eco trial
+// and preserve aliases between groups, including shared contact / interface layers.
+namespace {
+struct SupportTrial {
+    struct LayerCopy : SupportLayer {
+        LayerCopy(PrintObject &object, const SupportLayer &layer)
+            : SupportLayer(layer.id(), layer.interface_id(), &object, layer.height, layer.print_z, layer.slice_z) {}
+    };
+    std::deque<LayerCopy> storage;
+    SupportLayerPtrs layers;
+    std::map<const SupportGeneratorLayer *, SupportGeneratorLayer> inputs;
+
+    explicit SupportTrial(PrintObject &object)
+    {
+        for (const SupportLayer *layer : object.support_layers())
+            layers.push_back(&storage.emplace_back(object, *layer));
+    }
+
+    SupportGeneratorLayersPtr copy(const SupportGeneratorLayersPtr &group)
+    {
+        SupportGeneratorLayersPtr copies;
+        copies.reserve(group.size());
+        for (const auto *src : group) {
+            auto [it, inserted] = inputs.try_emplace(src);
+            auto &dst = it->second;
+            if (inserted) {
+                dst.layer_type = src->layer_type;
+                dst.print_z = src->print_z;
+                dst.bottom_z = src->bottom_z;
+                dst.height = src->height;
+                dst.idx_object_layer_above = src->idx_object_layer_above;
+                dst.idx_object_layer_below = src->idx_object_layer_below;
+                dst.bridging = src->bridging;
+                dst.polygons = src->polygons;
+                if (src->contact_polygons)  dst.contact_polygons  = std::make_unique<Polygons>(*src->contact_polygons);
+                if (src->overhang_polygons) dst.overhang_polygons = std::make_unique<Polygons>(*src->overhang_polygons);
+                if (src->enforcer_polygons) dst.enforcer_polygons = std::make_unique<Polygons>(*src->enforcer_polygons);
+            }
+            copies.push_back(&dst);
+        }
+        return copies;
+    }
+};
+} // namespace
+
 void PrintObjectSupportMaterial::generate(PrintObject &object)
 {
     BOOST_LOG_TRIVIAL(info) << "Support generator - Start";
@@ -597,6 +643,69 @@ void PrintObjectSupportMaterial::generate(PrintObject &object)
         }
     }
 #endif /* SLIC3R_DEBUG */
+
+    using SmartSupportGeometry::Pattern;
+    const auto mode = m_object_config->smart_support_optimizer.value;
+    if (mode != SmartSupportMode::Off && m_object_config->enable_support.value &&
+        !m_print_config->belt_printer.value && !is_tree(m_object_config->support_type.value)) {
+        auto check_cancel = [&object] {
+            if (object.print()->canceled())
+                throw CanceledException();
+        };
+        auto candidate = [&](Pattern pattern) {
+            check_cancel();
+            return SmartSupportGeometry::generate(intermediate_layers, pattern, m_support_params.support_material_flow.width(),
+                                                  m_support_params.support_spacing);
+        };
+        // Compare entire stacks. Combining individual winning layers could put
+        // the roof of one pattern above an unsupported void in another.
+        auto volume = [&, &interfaces = interface_layers, &base_interfaces = base_interface_layers](const SmartSupportGeometry::Changes &changes) {
+            check_cancel();
+            SupportTrial trial(object);
+            auto base = trial.copy(intermediate_layers);
+            for (const auto &[index, polygons] : changes)
+                base[index]->polygons = polygons;
+            generate_support_toolpaths(trial.layers, *m_object_config, m_support_params, m_slicing_params, trial.copy(raft_layers),
+                                       trial.copy(bottom_contacts), trial.copy(top_contacts), base, trial.copy(interfaces),
+                                       trial.copy(base_interfaces));
+            double total = 0.;
+            for (const auto *layer : trial.layers)
+                total += layer->support_fills.total_volume();
+            return total;
+        };
+        SmartSupportGeometry::Changes best;
+        switch (mode) {
+        case SmartSupportMode::Eco: {
+            double best_volume = 0.;
+            for (Pattern pattern : {Pattern::Windows, Pattern::Arches}) {
+                auto changes = candidate(pattern);
+                if (changes.empty())
+                    continue;
+                if (best_volume == 0.)
+                    best_volume = volume({});
+                const double cost = volume(changes);
+                if (cost > 0. && cost < best_volume - EPSILON) {
+                    best_volume = cost;
+                    best = std::move(changes);
+                }
+            }
+            break;
+        }
+        case SmartSupportMode::EasyRemove:
+            best = candidate(Pattern::Tabs);
+            if (best.empty())
+                best = candidate(Pattern::Folds);
+            break;
+        case SmartSupportMode::Windows: best = candidate(Pattern::Windows); break;
+        case SmartSupportMode::Arches:  best = candidate(Pattern::Arches); break;
+        case SmartSupportMode::Folds:   best = candidate(Pattern::Folds); break;
+        case SmartSupportMode::Tabs:    best = candidate(Pattern::Tabs); break;
+        case SmartSupportMode::Off:     break;
+        }
+        check_cancel();
+        for (auto &[index, polygons] : best)
+            intermediate_layers[index]->polygons = std::move(polygons);
+    }
 
     // Generate the actual toolpaths and save them into each layer.
     generate_support_toolpaths(object.support_layers(), *m_object_config, m_support_params, m_slicing_params, raft_layers, bottom_contacts, top_contacts, intermediate_layers, interface_layers, base_interface_layers);

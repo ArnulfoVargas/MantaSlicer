@@ -128,6 +128,64 @@ static TriangleMesh support_capital()
     return model;
 }
 
+TEST_CASE("Changing the smart support mode regenerates normal base toolpaths and preserves the interface", "[SupportMaterial][SmartSupport][Regression]")
+{
+    // A wide overhang leaves room for openings on all sides of the stem.
+    TriangleMesh stem = make_cube(8, 8, 21);
+    stem.translate(26, 26, 0);
+    TriangleMesh roof = make_cube(60, 60, 2);
+    roof.translate(0, 0, 20);
+    stem.merge(roof);
+    DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
+    config.set_deserialize_strict({
+        { "enable_support", true }, { "support_type", "normal(auto)" }, { "support_style", "grid" },
+        { "support_base_pattern", "rectilinear" }, { "support_line_width", 0.44 },
+        { "support_base_pattern_spacing", 1.5 }, { "support_interface_top_layers", 2 },
+        { "support_top_z_distance", 0.2 }, { "independent_support_layer_height", false },
+        { "layer_height", 0.2 }, { "initial_layer_print_height", 0.2 }, { "gcode_comments", true }
+    });
+    REQUIRE(config.opt_enum<SmartSupportMode>("smart_support_optimizer") == SmartSupportMode::Off);
+    Print print;
+    Model model;
+    init_print({stem}, print, model, config);
+    auto base_length = [](const std::string &output) {
+        double length = 0.;
+        GCodeReader parser;
+        parser.parse_buffer(output, [&length](GCodeReader &reader, const GCodeReader::GCodeLine &line) {
+            const std::string_view comment = line.comment();
+            if (line.extruding(reader) && comment.find("support material") != std::string_view::npos &&
+                comment.find("interface") == std::string_view::npos)
+                length += std::hypot(line.dist_X(reader), line.dist_Y(reader));
+        });
+        return length;
+    };
+    const std::string original = gcode(print);
+    const double initial_base = base_length(original);
+    const double initial_interface = support_interface_extrusion_length(original);
+    REQUIRE(initial_base > 0.);
+    REQUIRE(initial_interface > 0.);
+
+    config.set_deserialize_strict("smart_support_optimizer", "windows");
+    print.apply(model, config);
+    REQUIRE_FALSE(print.objects().front()->is_step_done(posSupportMaterial));
+    const std::string optimized = gcode(print);
+    CHECK(std::abs(base_length(optimized) - initial_base) > 1.);
+    CHECK(support_base_layer_count(optimized) == support_base_layer_count(original));
+    CHECK_THAT(support_interface_extrusion_length(optimized), Catch::Matchers::WithinAbs(initial_interface, 0.1));
+
+    config.set_deserialize_strict("smart_support_optimizer", "eco");
+    print.apply(model, config);
+    REQUIRE_FALSE(print.objects().front()->is_step_done(posSupportMaterial));
+    const std::string eco = gcode(print);
+    CHECK(base_length(eco) <= initial_base + 0.1);
+    CHECK(base_length(eco) <= base_length(optimized) + 0.1);
+    CHECK_THAT(support_interface_extrusion_length(eco), Catch::Matchers::WithinAbs(initial_interface, 0.1));
+
+    config.set_deserialize_strict("smart_support_optimizer", "off");
+    print.apply(model, config);
+    CHECK_THAT(base_length(gcode(print)), Catch::Matchers::WithinAbs(initial_base, 0.1));
+}
+
 TEST_CASE("Normal support expansion does not reach across a thin wall", "[SupportMaterial][Regression]")
 {
     // An open-bottomed 20 mm box: its lid overhangs inside the box only. A 0.4 mm wall is thinner than a growth step.

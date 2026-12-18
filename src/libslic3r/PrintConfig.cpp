@@ -516,6 +516,17 @@ static t_config_enum_values s_keys_map_SupportMaterialPattern {
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(SupportMaterialPattern)
 
+static const t_config_enum_values s_keys_map_SmartSupportMode {
+    { "off",         int(SmartSupportMode::Off) },
+    { "eco",         int(SmartSupportMode::Eco) },
+    { "easy_remove", int(SmartSupportMode::EasyRemove) },
+    { "windows",     int(SmartSupportMode::Windows) },
+    { "arches",      int(SmartSupportMode::Arches) },
+    { "folds",       int(SmartSupportMode::Folds) },
+    { "tabs",        int(SmartSupportMode::Tabs) },
+};
+CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(SmartSupportMode)
+
 static t_config_enum_values s_keys_map_SupportMaterialStyle {
     { "default",        smsDefault },
     { "grid",           smsGrid },
@@ -8066,6 +8077,20 @@ void PrintConfigDef::init_fff_params()
     def->enum_labels.push_back(L("Hollow"));
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionEnum<SupportMaterialPattern>(smpDefault));
+
+    def = this->add("smart_support_optimizer", coEnum);
+    def->label = L("Smart Support Optimizer (experimental)");
+    def->category = L("Support");
+    def->tooltip = L("Cut openings inside normal support bases while keeping the contact and interface layers intact. "
+                     "Eco compares the estimated extrusion volume of windows, arches and the original support, keeping the original if neither saves material. "
+                     "Easy removal tries breakaway tabs first, then folds. "
+                     "The original supports are kept if the openings do not fit. "
+                     "Tree supports and belt printers are excluded. Check the toolpaths in Preview before printing.");
+    def->enum_keys_map = &ConfigOptionEnum<SmartSupportMode>::get_enum_values();
+    def->enum_values = { "off", "eco", "easy_remove", "windows", "arches", "folds", "tabs" };
+    def->enum_labels = { L("Off"), L("Eco (automatic)"), L("Easy removal (automatic)"), L("Windows"), L("Arches"), L("Folds"), L("Breakaway tabs") };
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionEnum<SmartSupportMode>(SmartSupportMode::Off));
 
     def = this->add("support_interface_pattern", coEnum);
     def->label = L("Interface pattern");
