@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-labelledby="title">
-  <title id="title">MantaSlicer</title>
-  <path fill="#087F88" d="M91 101c4 6 6 13 6 19l-1 15c0 10 5 20 14 27-13-4-23-14-23-27l1-17c0-6-2-11-5-16z"/>
-  <path fill="#0D6676" d="M12 59c20-3 42 3 65 14 3-10 9-18 19-21 10 3 16 11 19 21 23-11 45-17 65-14-12 25-34 46-62 51-9 2-15 8-22 16-7-8-13-14-22-16-28-5-50-26-62-51z"/>
-  <path fill="#8BE7D7" d="M19 63c21-1 40 7 62 17 3-9 8-17 15-20 7 3 12 11 15 20 22-10 41-18 62-17-16 15-37 23-59 29-8 2-13 6-18 11-5-5-10-9-18-11-22-6-43-14-59-29z"/>
-  <path fill="#30B6B0" d="M29 81c14 9 31 14 48 19 7 2 13 6 19 13 6-7 12-11 19-13 17-5 34-10 48-19-12 12-27 20-47 24-8 2-14 7-20 13-6-6-12-11-20-13-20-4-35-12-47-24z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 170" role="img" aria-labelledby="manta-title">
+  <title id="manta-title">Arrecife, logo de MantaSlicer</title>
+  <defs>
+    <mask id="mantarraya" maskUnits="userSpaceOnUse" x="0" y="0" width="170" height="170">
+      <rect width="170" height="170" fill="white"/>
+      <path fill="black" transform="translate(21 15) scale(.76)" d="M68 43Q68 30 58 22Q73 22 79 35Q85 32 91 35Q98 22 112 23Q101 30 102 43C117 47 131 59 158 55C151 78 124 94 101 90C97 99 91 105 87 109C84 122 99 130 106 143C93 140 79 131 79 116L79 109C73 104 67 97 64 90C40 94 16 80 11 55C38 59 52 47 68 43Z"/>
+    </mask>
+  </defs>
+  <path fill="#242A28" mask="url(#mantarraya)" d="M69 20Q83 13 96 20L130 39Q143 47 143 61V99Q143 114 130 121L96 141Q83 148 69 141L35 121Q22 113 22 99V61Q22 46 35 39Z"/>
+  <path d="M32 131Q55 151 78 158Q87 160 96 156L122 142" fill="none" stroke="#009688" stroke-width="8" stroke-linecap="round"/>
 </svg>
