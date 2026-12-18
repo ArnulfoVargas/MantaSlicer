@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from bench import commands, coupon
+from support_compare import read_estimates, verify_settings
 
 
 class BenchTests(unittest.TestCase):
@@ -19,6 +20,27 @@ class BenchTests(unittest.TestCase):
             path.write_bytes(b"; no commands\n")
             with self.assertRaises(ValueError):
                 commands(path)
+
+    def test_effective_settings(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "plate_1.gcode"
+            expected = dict(enable_support="1", layer_height="0.2",
+                            support_type="tree(auto)", support_style="organic")
+            path.write_text("".join(f"; {k} = {v}\n" for k, v in expected.items()))
+            self.assertEqual(verify_settings(path, expected), expected)
+            with self.assertRaises(ValueError):
+                verify_settings(path, dict(expected, support_style="tree_slim"))
+
+    def test_support_estimates(self):
+        stats = dict(units=dict(volume="mm3", weight="g", time="s"),
+                     summary=dict(filaments=[dict(support=dict(volume=200, weight=0.25)),
+                                             dict(support=dict(volume=300, weight=0.375))],
+                                  volume=3000, weight=3.75, time=900))
+        self.assertEqual(read_estimates(stats), dict(support_mm3=500, support_g=0.625,
+                                                   total_g=3.75, print_seconds=900))
+        stats["units"]["volume"] = "cm3"
+        with self.assertRaises(ValueError):
+            read_estimates(stats)
 
     def test_closed_coupon(self):
         with TemporaryDirectory() as tmp:

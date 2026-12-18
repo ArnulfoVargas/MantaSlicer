@@ -13,3 +13,15 @@ Each CLI process slices one plate with a fresh `--datadir` and output directory.
 Run 0 warms up the executable and filesystem for each case and binary. Timed runs alternate which binary starts first. `report.json` records input and executable SHA-256 hashes, all timed samples, median elapsed seconds and maximum peak resident memory in MiB on macOS and Linux (null without wait4). Timing includes startup, slicing and writing the plate. Hashing takes place afterward. Review spread across samples before attributing a difference to a change.
 
 The comparison keeps command order and values, stripping semicolon comments, blank lines and surrounding whitespace. Every measured run must match, including repeats of a single binary. A mismatch exits with status 1. CLI failures and missing output also fail the run. Inspect `CASE/LABEL/RUN/cli.log` and `plate_1.gcode` to investigate. The generated G-code uses generic defaults and is for offline comparisons only. Do not send it to a printer.
+
+## Support material comparison
+
+Use a build with `--export-statistics` (tested on OrcaSlicer 2.5.3).
+
+```sh
+python3 tools/fork_bench/support_compare.py /Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer --out ../supports
+```
+
+The script slices the T coupon once per style and verifies the support switch, layer height, type and style in the emitted G-code. Each style directory retains its process file, CLI log, G-code and statistics. The script stops if the CLI rejects a style, silently substitutes another setting or omits support sections. It records the command hash so identical toolpaths are visible even when styles differ. Tree Default resolves to Organic in this version.
+
+`support_report.json` sums the `support` entries across filaments in the statistics summary. Support volume includes the interface. Percentage differences use support volume relative to Normal Grid. Total mass and print time refer to the whole plate. The generic profile leaves filament density unspecified, so compare volumes first. The 2.5.3 estimates imply 1.245 g/cm³. These estimates for a single coupon do not measure support removal, surface quality, reliability or actual consumption.
