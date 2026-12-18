@@ -31,6 +31,7 @@
 #include "libslic3r/Print.hpp"
 #include "libslic3r/Slicing.hpp"
 #include "libslic3r/Layer.hpp"
+#include "libslic3r/GCode/RetractWhenCrossingPerimeters.hpp"
 #include "libslic3r/BuildVolume.hpp"
 #include "libslic3r/Support/TreeModelVolumes.hpp"
 #include "libslic3r/Support/TreeSupportCommon.hpp"
@@ -4140,4 +4141,32 @@ TEST_CASE("A print reports the Bambu flag of the machine it was given", "[Print]
     print.set_machine(Machine::from_bambu_flag(true));
     CHECK(print.is_BBL_printer());
     CHECK(print.machine().is_bambu());
+}
+
+TEST_CASE("Support travel index agrees with exhaustive containment", "[support][retraction]")
+{
+    RetractWhenCrossingPerimeters cache;
+    SupportLayer normal(1, 1, nullptr, 0.2, 0.4, 0.3);
+    SupportLayer tree(2, 2, nullptr, 0.2, 0.6, 0.5);
+    tree.support_type = stInnerTree;
+    for (SupportLayer *layer : {&normal, &tree}) {
+        for (int i = 0; i < 24; ++i) {
+            const int x = i * 20000;
+            Polygon square{{x, 0}, {x + 10000, 0}, {x + 10000, 10000}, {x, 10000}};
+            (i < 18 ? layer->support_islands : layer->base_areas).emplace_back(square);
+        }
+        layer->support_islands.front().holes.emplace_back(Polygon{{3000, 3000}, {3000, 7000}, {7000, 7000}, {7000, 3000}});
+    }
+    for (const SupportLayer *layer : {&normal, &tree, &normal}) {
+        for (int x = -5000; x < 490000; x += 1000) {
+            const Polyline travel{{x, 5000}, {x + 4000, 5000}};
+            bool expected = false;
+            for (const ExPolygon &island : layer->support_islands)
+                expected |= island.contains(travel);
+            if (layer->support_type == stInnerTree)
+                for (const ExPolygon &area : layer->base_areas)
+                    expected |= area.contains(travel);
+            REQUIRE(cache.travel_inside_support(*layer, travel) == expected);
+        }
+    }
 }
