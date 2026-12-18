@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resources/images/MantaSlicer-logo.svg" alt="Logo de MantaSlicer: una mantarraya formada por capas" width="144">
+  <img src="resources/images/MantaSlicer-logo.svg" alt="Arrecife, logo de MantaSlicer: silueta de una mantarraya dentro de un emblema" width="144">
 </p>
 
 # MantaSlicer
