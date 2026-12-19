@@ -855,6 +855,13 @@ target_link_libraries(libslic3r
         OpenSSL::Crypto
     )
 
+if (MANTA_RUST_CORE_PILOT)
+    add_subdirectory(RustPilot)
+    # SmartSupportGeometry is also included by tests.
+    target_compile_definitions(libslic3r PUBLIC MANTA_RUST_CORE_PILOT=1)
+    target_link_libraries(libslic3r PUBLIC manta_rust_pilot)
+endif ()
+
 if (APPLE)
     find_library(FOUNDATION Foundation REQUIRED)
     find_library(MODELIO ModelIO REQUIRED)

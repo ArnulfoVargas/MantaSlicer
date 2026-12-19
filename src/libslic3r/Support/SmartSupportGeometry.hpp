@@ -1,6 +1,9 @@
 #pragma once
 
 #include "SupportLayer.hpp"
+#ifdef MANTA_RUST_CORE_PILOT
+#include "../RustPilot/ApertureGrid.h"
+#endif
 #include "../BoundingBox.hpp"
 #include "../ClipperUtils.hpp"
 #include "../ExPolygon.hpp"
@@ -36,12 +39,27 @@ inline Polygons apertures(const Polygons &common, Pattern pattern, double span, 
         const BoundingBox bounds = get_extents(island.contour);
         const double dx = unscale_(bounds.max.x() - bounds.min.x());
         const double dy = unscale_(bounds.max.y() - bounds.min.y());
-        if (dx < width || dy < depth)
+        double nx, ny;
+#ifdef MANTA_RUST_CORE_PILOT
+        const auto grid = manta_aperture_grid_v1(dx, dy, width, depth, web, uint32_t(budget));
+        if (grid.status == MANTA_GRID_TOO_SMALL)
             continue;
-        const double nx = std::floor((dx + web) / (width + web));
-        const double ny = std::floor((dy + web) / (depth + web));
-        if (nx * ny > budget)
+        if (grid.status == MANTA_GRID_OVER_BUDGET)
             return {};
+        if (grid.status == MANTA_GRID_OK) {
+            nx = grid.columns;
+            ny = grid.rows;
+        } else
+#endif
+        {
+            // Original C++ backend; also handles inputs outside the Rust pilot's contract.
+            if (dx < width || dy < depth)
+                continue;
+            nx = std::floor((dx + web) / (width + web));
+            ny = std::floor((dy + web) / (depth + web));
+            if (nx * ny > budget)
+                return {};
+        }
         budget -= size_t(nx * ny);
         const double x0 = unscale_(bounds.min.x()) + (dx + web - nx * (width + web)) / 2.;
         const double y0 = unscale_(bounds.min.y()) + (dy + web - ny * (depth + web)) / 2.;
