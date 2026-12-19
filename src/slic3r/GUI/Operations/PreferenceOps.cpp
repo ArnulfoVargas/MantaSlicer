@@ -19,6 +19,7 @@
 #include "slic3r/plugin/host/PluginPages.hpp"
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r_version.h"
 #include "libslic3r/Format/DRC.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
 #include "libslic3r/Preset.hpp"
@@ -124,7 +125,7 @@ private:
 bool cad_feature_on() { return wxGetApp().is_enable_cad_feature(); }
 #endif
 
-#ifdef _WIN32
+#if defined(_WIN32) && !MANTA_WINDOWS_BRAND
 // The Microsoft Store package declares its file associations in its manifest, so the dialog shows a link to Windows'
 // settings in place of the checkboxes.
 bool not_in_store_package() { return !is_running_in_msix(); }
@@ -306,7 +307,7 @@ std::vector<Preference> build_table()
     drc.unit = L("bits");
     drc.wiki = "import_export#drc";
 
-#ifdef _WIN32
+#if defined(_WIN32) && !MANTA_WINDOWS_BRAND
     //// FILES > Extensions
     t.section(kFiles, L("Associate files to OrcaSlicer"));
     const auto association = [&t](const char* key, const char* label, const char* tooltip) {

@@ -2333,7 +2333,7 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
         }
 #endif // _WIN32
     } else if (p.key == "associate_step") {
-#ifdef _WIN32
+#if defined(_WIN32) && !MANTA_WINDOWS_BRAND
         //// FILES > WebLinks
         g_sizer->Add(create_item_title(_L("Associate web links to OrcaSlicer")), 1, wxEXPAND);
 

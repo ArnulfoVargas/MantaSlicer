@@ -119,7 +119,7 @@ fs::path default_datadir()
     if (fs::exists(portable))
         return portable;
     const char* appdata = boost::nowide::getenv("APPDATA");
-    return path_from_utf8(appdata ? appdata : ".") / SLIC3R_APP_KEY;
+    return path_from_utf8(appdata ? appdata : ".") / SLIC3R_APP_DATA_KEY;
 #else
     char     exe[4096] = {0};
     uint32_t size      = sizeof(exe);

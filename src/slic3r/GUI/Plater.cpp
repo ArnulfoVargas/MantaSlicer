@@ -15157,8 +15157,9 @@ void Plater::priv::set_project_name(const wxString& project_name)
     if (!m_project_name.IsEmpty())
         wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(m_project_name + " - OrcaSlicer");
-    wxGetApp().mainframe->topbar()->SetTitle(m_project_name);
+    const wxString frame_title = m_project_name + " - " SLIC3R_DESKTOP_NAME;
+    wxGetApp().mainframe->SetTitle(frame_title);
+    wxGetApp().mainframe->topbar()->SetTitle(MANTA_WINDOWS_BRAND ? frame_title : m_project_name);
 #endif
 }
 
@@ -15177,8 +15178,9 @@ void Plater::priv::update_title_dirty_status()
     wxGetApp().mainframe->SetTitle(title);
     wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(title + " - OrcaSlicer");
-    wxGetApp().mainframe->topbar()->SetTitle(title);
+    const wxString frame_title = title + " - " SLIC3R_DESKTOP_NAME;
+    wxGetApp().mainframe->SetTitle(frame_title);
+    wxGetApp().mainframe->topbar()->SetTitle(MANTA_WINDOWS_BRAND ? frame_title : title);
 #endif    
 }
 

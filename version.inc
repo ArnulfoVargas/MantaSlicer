@@ -4,6 +4,23 @@
 set(SLIC3R_APP_NAME "OrcaSlicer")
 set(SLIC3R_APP_KEY "OrcaSlicer")
 
+# Keep the upstream app key for localization catalogs and file-format metadata.
+# Windows installer/display identity and per-user data must not reuse it.
+set(MANTA_WINDOWS_BRAND OFF)
+set(SLIC3R_DESKTOP_NAME "${SLIC3R_APP_NAME}")
+set(SLIC3R_APP_DATA_KEY "${SLIC3R_APP_KEY}")
+set(SLIC3R_WINDOWS_ICON "OrcaSlicer.ico")
+set(SLIC3R_WINDOWS_PUBLISHER "SoftFever")
+set(SLIC3R_WINDOWS_PRODUCT_COMMENT "")
+if (WIN32)
+    set(MANTA_WINDOWS_BRAND ON)
+    set(SLIC3R_DESKTOP_NAME "MantaSlicer")
+    set(SLIC3R_APP_DATA_KEY "MantaSlicer")
+    set(SLIC3R_WINDOWS_ICON "MantaSlicer.ico")
+    set(SLIC3R_WINDOWS_PUBLISHER "MantaSlicer contributors")
+    set(SLIC3R_WINDOWS_PRODUCT_COMMENT "Based on OrcaSlicer; see LICENSE.txt.")
+endif ()
+
 if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")
 endif()
