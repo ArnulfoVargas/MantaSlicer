@@ -2845,6 +2845,16 @@ void MainFrame::update_slice_print_status(SlicePrintEventType event, bool can_sl
     m_slice_enable = enable_slice;
     m_print_enable = enable_print;
 
+    // Keep the native slice/export guard; describe only a refresh that is actually available.
+    const PartPlate* current_plate = m_plater->get_partplate_list().get_curr_plate();
+    if (enable_slice && m_plater->is_preview_shown() && current_plate && !current_plate->is_slice_result_valid()) {
+        const wxString hint = _L("Slice to update the preview.");
+        if (m_slice_btn->GetToolTipText() != hint)
+            m_slice_btn->SetToolTip(hint);
+    } else if (m_slice_btn->GetToolTip()) {
+        m_slice_btn->UnsetToolTip();
+    }
+
     if (!old_slice_status && enable_slice)
         m_plater->reset_check_status();
 
