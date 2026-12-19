@@ -75,6 +75,7 @@ class ParamsPanel : public wxPanel
 	private:
         void free_sizers();
         void refresh_tabs();
+        void update_edit_scope(const wxPanel* tab);
 
 	protected:
         wxBoxSizer* m_top_sizer { nullptr };
@@ -84,6 +85,7 @@ class ParamsPanel : public wxPanel
         StaticBox* m_top_panel{ nullptr };
         ScalableButton* m_process_icon{ nullptr };
         wxStaticText* m_title_label { nullptr };
+        wxStaticText* m_edit_scope { nullptr };
         SwitchButton* m_mode_region { nullptr };
         ScalableButton *m_tips_arrow{nullptr};
         bool m_tips_arror_blink{false};

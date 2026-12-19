@@ -287,6 +287,15 @@ ParamsPanel::ParamsPanel( wxWindow* parent, wxWindowID id, const wxPoint& pos, c
         m_mode_region = new SwitchButton(m_top_panel);
         m_mode_region->SetMaxSize({em_unit(this) * 12, -1});
         m_mode_region->SetLabels(_L("Global"), _L("Objects"));
+        m_mode_region->SetName(_L("Process settings scope"));
+        m_mode_region->SetThumbColor(StateColor(std::pair{0x00766B, (int) StateColor::Checked},
+                                                std::pair{0xD9D9D9, (int) StateColor::Normal}));
+        m_mode_region->SetTextColor(StateColor(std::pair{0xFFFFFE, (int) StateColor::Checked},
+                                                std::pair{0x4C5755, (int) StateColor::Normal}));
+        m_edit_scope = new wxStaticText(m_top_panel, wxID_ANY, _L("Editing the global process"), wxDefaultPosition,
+                                       wxDefaultSize, wxST_NO_AUTORESIZE | wxST_ELLIPSIZE_END);
+        m_edit_scope->SetFont(Label::Body_12);
+        m_edit_scope->SetForegroundColour(wxGetApp().get_label_clr_default());
         //m_mode_region->GetSize(&width, &height);
         m_tips_arrow = new ScalableButton(m_top_panel, wxID_ANY, "tips_arrow");
         m_tips_arrow->Hide();
@@ -449,7 +458,12 @@ void ParamsPanel::create_layout()
         //m_mode_sizer->Add( m_search_btn, 0, wxALIGN_CENTER );
         //m_mode_sizer->AddSpacer(16);
         m_mode_sizer->SetMinSize(-1, FromDIP(30));
-        m_top_panel->SetSizer(m_mode_sizer);
+        auto* header = new wxBoxSizer(wxVERTICAL);
+        header->Add(m_mode_sizer, 0, wxEXPAND);
+        m_edit_scope->SetMinSize(wxSize(0, m_edit_scope->GetCharHeight() + FromDIP(3)));
+        header->Add(m_edit_scope, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM,
+                    FromDIP(SidebarProps::TitlebarMargin()));
+        m_top_panel->SetSizer(header);
         //m_left_sizer->Add( m_top_panel, 0, wxEXPAND );
     }
 
@@ -633,6 +647,7 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
         }
         Show(cur_tab != nullptr);
         wxGetApp().sidebar().show_object_list(m_mode_region->GetValue());
+        update_edit_scope(cur_tab);
         if (m_current_tab == cur_tab)
             return;
         if (cur_tab)
@@ -641,6 +656,7 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
     }
 
     m_current_tab = tab;
+    update_edit_scope(cur_tab);
     BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << boost::format(": set current to %1%, type=%2%") % cur_tab % cur_tab?cur_tab->type():-1;
     update_mode();
 
@@ -673,6 +689,34 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
     } else {
         if (tab_print)
             tab_print->toggle_line("print_flow_ratio", false, -1, process_flow_ratio_reason);
+    }
+}
+
+void ParamsPanel::update_edit_scope(const wxPanel* tab)
+{
+    if (!m_edit_scope)
+        return;
+
+    wxString scope;
+    if (tab == nullptr)
+        scope = _L("Select an item to edit its settings.");
+    else if (tab == m_tab_print)
+        scope = _L("Editing the global process");
+    else if (tab == m_tab_print_plate)
+        scope = _L("Editing selected plates");
+    else if (tab == m_tab_print_object)
+        scope = _L("Editing selected objects");
+    else if (tab == m_tab_print_part)
+        scope = _L("Editing selected parts");
+    else if (tab == m_tab_print_layer)
+        scope = _L("Editing selected layer ranges");
+
+    if (m_edit_scope->GetLabel() != scope) {
+        m_edit_scope->SetLabel(scope);
+        if (scope.empty())
+            m_edit_scope->UnsetToolTip();
+        else
+            m_edit_scope->SetToolTip(scope);
     }
 }
 
@@ -724,6 +768,12 @@ void ParamsPanel::msw_rescale()
     m_left_sizer->SetMinSize(wxSize(40 * em_unit(this), -1));
     if (m_mode_sizer)
         m_mode_sizer->SetMinSize(-1, 3 * em_unit(this));
+    if (m_edit_scope) {
+        m_edit_scope->SetFont(Label::Body_12);
+        m_edit_scope->SetForegroundColour(wxGetApp().get_label_clr_default());
+        m_edit_scope->SetMinSize(wxSize(0, m_edit_scope->GetCharHeight() + FromDIP(3)));
+        m_top_panel->Layout();
+    }
     if (m_mode_region)
         ((SwitchButton* )m_mode_region)->Rescale();
     if (m_mode_icon) m_mode_icon->msw_rescale();

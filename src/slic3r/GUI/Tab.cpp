@@ -562,6 +562,7 @@ void Tab::create_preset_tab()
     add_scaled_button(m_top_panel, &m_undo_btn,        m_bmp_white_bullet.name());
     //add_scaled_button(m_top_panel, &m_undo_to_sys_btn, m_bmp_white_bullet.name());
     add_scaled_button(m_top_panel, &m_btn_search,      "search");
+    m_btn_search->SetName(_L("Search in preset"));
     m_btn_search->SetToolTip(_L("Search in preset"));
 
     //search input
@@ -581,6 +582,7 @@ void Tab::create_preset_tab()
     m_search_input->SetForegroundColour(wxColour(43, 52, 54));
     m_search_input->SetFont(wxGetApp().bold_font());
     m_search_input->SetIcon(*BitmapCache().load_svg("search", FromDIP(16), FromDIP(16)));
+    m_search_input->GetTextCtrl()->SetName(_L("Search in preset"));
     m_search_input->GetTextCtrl()->SetHint(_L("Search in preset") + dots);
     search_sizer->Add(new wxWindow(m_search_item, wxID_ANY, wxDefaultPosition, wxSize(0, 0)), 0, wxEXPAND|wxLEFT|wxRIGHT, FromDIP(2));
     search_sizer->Add(m_search_input, 1, wxEXPAND | wxALL, FromDIP(2));
@@ -4268,6 +4270,7 @@ void TabPrintModel::build()
 {
     m_presets = &m_prints;
     TabPrint::build();
+    m_tt_value_lock = _L("This setting is inherited.");
     init_options_list();
 
     auto page = add_options_page(L("Frequent"), "empty");
