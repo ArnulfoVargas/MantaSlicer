@@ -855,7 +855,7 @@ REM worked out the same way in either run.
     )
 
     if "%build_deps%" == "ON" echo   Dependencies  !dep_full!
-    if "%build_slicer%" == "ON" if "%linked%" == "ON" echo   OrcaSlicer    !slicer_full!
+    if "%build_slicer%" == "ON" if "%linked%" == "ON" echo   MantaSlicer   !slicer_full!
     if "%build_slicer%" == "ON" if not "%linked%" == "ON" echo   Target        %slicer_target%
     if "%build_slicer%" == "ON" if not "%using_ninja%" == "ON" echo   Solution      %build_full%\!solution!
     if "%pack_deps%" == "ON" if defined bundle echo   Bundle        !bundle!
@@ -863,10 +863,10 @@ REM worked out the same way in either run.
         REM The file name carries the version, which only CMake knows, so name
         REM the newest match, or the pattern when there is none yet.
         set "installer="
-        for /f "delims=" %%f in ('dir /b /o-d "!build_full!\OrcaSlicer_Windows_Installer_*.exe" 2^>nul') do (
+        for /f "delims=" %%f in ('dir /b /o-d "!build_full!\MantaSlicer_Windows_Installer_*.exe" 2^>nul') do (
             if not defined installer set "installer=!build_full!\%%f"
         )
-        if not defined installer set "installer=!build_full!\OrcaSlicer_Windows_Installer_*.exe"
+        if not defined installer set "installer=!build_full!\MantaSlicer_Windows_Installer_*.exe"
         echo   Installer     !installer!
     )
 

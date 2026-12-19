@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 170" role="img" aria-labelledby="manta-title">
+  <title id="manta-title">Arrecife, logo de MantaSlicer</title>
+  <defs>
+    <mask id="mantarraya" maskUnits="userSpaceOnUse" x="0" y="0" width="170" height="170">
+      <rect width="170" height="170" fill="white"/>
+      <path fill="black" transform="translate(21 15) scale(.76)" d="M68 43Q68 30 58 22Q73 22 79 35Q85 32 91 35Q98 22 112 23Q101 30 102 43C117 47 131 59 158 55C151 78 124 94 101 90C97 99 91 105 87 109C84 122 99 130 106 143C93 140 79 131 79 116L79 109C73 104 67 97 64 90C40 94 16 80 11 55C38 59 52 47 68 43Z"/>
+    </mask>
+  </defs>
+  <path fill="#242A28" mask="url(#mantarraya)" d="M69 20Q83 13 96 20L130 39Q143 47 143 61V99Q143 114 130 121L96 141Q83 148 69 141L35 121Q22 113 22 99V61Q22 46 35 39Z"/>
+  <path d="M32 131Q55 151 78 158Q87 160 96 156L122 142" fill="none" stroke="#009688" stroke-width="8" stroke-linecap="round"/>
+</svg>

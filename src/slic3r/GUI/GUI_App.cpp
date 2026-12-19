@@ -442,7 +442,7 @@ std::string VersionInfo::convert_short_version(std::string full_version)
     return full_version;
 }
 
-#ifdef _WIN32
+#if defined(_WIN32) && !MANTA_WINDOWS_BRAND
 bool is_associate_files(std::wstring extend)
 {
     wchar_t app_path[MAX_PATH];
@@ -2751,7 +2751,7 @@ void GUI_App::init_webview_runtime()
 void GUI_App::init_app_config()
 {
 	// Profiles for the alpha are stored into the PrusaSlicer-alpha directory to not mix with the current release.
-    SetAppName(SLIC3R_APP_KEY);
+    SetAppName(SLIC3R_APP_DATA_KEY);
 //	SetAppName(SLIC3R_APP_KEY "-alpha");
 //  SetAppName(SLIC3R_APP_KEY "-beta");
 //	SetAppDisplayName(SLIC3R_APP_NAME);
@@ -2842,7 +2842,7 @@ void GUI_App::init_app_config()
         m_last_config_version = app_config->orig_version();//parse_semver_from_ini(app_config->config_path());
     }
     else {
-#ifdef _WIN32
+#if defined(_WIN32) && !MANTA_WINDOWS_BRAND
         // update associate files from registry information
         if (is_associate_files(L"3mf")) {
             app_config->set("associate_3mf", "true");
@@ -6742,6 +6742,12 @@ void maybe_attach_updater_signature(Http& http, const std::string& canonical_que
 
 void GUI_App::check_new_version_sf(bool show_tips, int by_user)
 {
+#if MANTA_WINDOWS_BRAND
+    // The fork does not use OrcaSlicer's application updater.
+    if (show_tips && by_user)
+        wxLaunchDefaultBrowser("https://github.com/ArnulfoVargas/MantaSlicer/releases");
+    return;
+#endif
     AppConfig* app_config = wxGetApp().app_config;
     bool       check_stable_only = app_config->get_bool("check_stable_update_only");
     auto version_check_url = app_config->version_check_url();
@@ -10580,7 +10586,8 @@ static bool del_win_registry(HKEY hkeyHive, const wchar_t *pszVar, const wchar_t
 
 void GUI_App::associate_files(std::wstring extend)
 {
-#ifdef WIN32
+    (void)extend;
+#if defined(WIN32) && !MANTA_WINDOWS_BRAND
     // MSIX: shell integration is declared in the package manifest; registry
     // writes from a packaged process are virtualized and invisible to the shell.
     if (is_running_in_msix())
@@ -10609,7 +10616,8 @@ void GUI_App::associate_files(std::wstring extend)
 
 void GUI_App::disassociate_files(std::wstring extend)
 {
-#ifdef WIN32
+    (void)extend;
+#if defined(WIN32) && !MANTA_WINDOWS_BRAND
     if (is_running_in_msix())
         return;
     wchar_t app_path[MAX_PATH];
@@ -10662,7 +10670,8 @@ bool GUI_App::check_url_association(std::wstring url_prefix, std::wstring& reg_b
 
 void GUI_App::associate_url(std::wstring url_prefix)
 {
-#ifdef WIN32
+    (void)url_prefix;
+#if defined(WIN32) && !MANTA_WINDOWS_BRAND
     if (is_running_in_msix())
         return;
     boost::filesystem::path binary_path(boost::filesystem::canonical(boost::dll::program_location()));
@@ -10689,7 +10698,8 @@ void GUI_App::associate_url(std::wstring url_prefix)
 
 void GUI_App::disassociate_url(std::wstring url_prefix)
 {
-#ifdef WIN32
+    (void)url_prefix;
+#if defined(WIN32) && !MANTA_WINDOWS_BRAND
     if (is_running_in_msix())
         return;
     wxRegKey key_full(wxRegKey::HKCU, L"Software\\Classes\\" + url_prefix + L"\\shell\\open\\command");
